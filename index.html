@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="hr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>LDT Skalinator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB4PSIxNiIgeT0iMjAiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgcng9IjQiIGZpbGw9IiM2QzYzRkYiLz4KICA8cmVjdCB4PSIyMCIgeT0iOCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iIzZDNjNGRiIvPgogIDxjaXJjbGUgY3g9IjI4IiBjeT0iMTYiIHI9IjIiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIzNiIgY3k9IjE2IiByPSIyIiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjgiIHk9IjI0IiB3aWR0aD0iOCIgaGVpZ2h0PSIyIiByeD0iMSIgZmlsbD0iI2ZmZiIvPgogIDxsaW5lIHgxPSIzMiIgeTE9IjQiIHgyPSIzMiIgeTI9IjgiIHN0cm9rZT0iIzZDNjNGZiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSI0IiByPSIyIiBmaWxsPSIjRkY2NTg0Ii8+CiAgPHJlY3QgeD0iOCIgeT0iMjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjI0IiByeD0iMiIgZmlsbD0iIzZDNjNGZiIvPgogIDxyZWN0IHg9IjQ4IiB5PSIyMiIgd2lkdGg9IjgiIGhlaWdodD0iMjQiIHJ4PSIyIiBmaWxsPSIjNkM2M0ZGIi8+CiAgPHJlY3QgeD0iMjIiIHk9IjUyIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiByeD0iMiIgZmlsbD0iIzZDNjNGZiIvPgogIDxyZWN0IHg9IjM0IiB5PSI1MiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgcng9IjIiIGZpbGw9IiM2QzYzRkYiLz4KPC9zdmc+Cg==">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            padding: 10px;
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        footer {
+            text-align: center;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800;
+            text-align: center;
+            color: #ffffff;
+
+            /* glow + depth */
+            text-shadow:
+                0 2px 10px rgba(0, 0, 0, 0.6),
+                0 0 25px rgba(99, 102, 241, 0.8);
+
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .drop-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .drop-zone {
+            flex: 1;
+            height: 220px;
+            border: 2px dashed #aaa;
+            border-radius: 12px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .drop-zone p {
+            font-size: 18px;
+            color: #555;
+        }
+
+        .drop-zone span {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .drop-zone.dragover {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .drop-zone.filled {
+            border-color: #16a34a;
+            background: #ecfdf5;
+        }
+
+        button {
+            border-color: #aaa;
+            display: block;
+            margin: 5px auto;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #resetBtn {
+            margin-top: 20px;
+        }
+
+        .download {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .app-footer {
+            background: rgba(197, 208, 233, 0.1);
+            color: #333;
+            text-align: center;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 14px;
+            bottom: 0;
+            margin-top: 50px;
+        }
+
+        .hero {
+            height: 100vh;
+            background: rgba(110, 114, 139, 0.4);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.05);
+            /* adjust opacity here */
+            z-index: 0;
+        }
+
+        /* keep content above overlay */
+        .hero>* {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hero">
+
+        <svg width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="chromeGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#e0e0e0;stop-opacity:1" />
+      <stop offset="45%" style="stop-color:#4a4a4a;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#000000;stop-opacity:1" />
+      <stop offset="55%" style="stop-color:#4a4a4a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#b0b0b0;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0088ff;stop-opacity:1" />
+    </linearGradient>
+
+    <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+      <feColorMatrix in="blur" type="matrix" values="
+        0 0 0 0 0
+        0 0 0 0 1
+        0 0 0 0 1
+        0 0 0 1 0" result="cyanBlur" />
+      <feMerge>
+        <feMergeNode in="cyanBlur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <path d="M 50,60 L 20,60 L 20,140 L 50,140" fill="none" stroke="url(#neonGradient)" stroke-width="3" filter="url(#neonGlow)" />
+  <path d="M 550,60 L 580,60 L 580,140 L 550,140" fill="none" stroke="url(#neonGradient)" stroke-width="3" filter="url(#neonGlow)" />
+  
+  <line x1="60" y1="130" x2="540" y2="130" stroke="#00ffff" stroke-width="1" opacity="0.5" />
+  <rect x="250" y="128" width="100" height="4" fill="#00ffff" filter="url(#neonGlow)" />
+
+  <text x="300" y="55" 
+        font-family="'Orbitron', sans-serif" 
+        font-weight="900" 
+        font-size="24" 
+        text-anchor="middle" 
+        fill="#ffffff" 
+        letter-spacing="10"
+        stroke="#00ffff" stroke-width="0.5">
+    LDT
+  </text>
+
+  <text x="300" y="105" 
+        font-family="'Orbitron', sans-serif" 
+        font-weight="900" 
+        font-size="62" 
+        text-anchor="middle" 
+        fill="url(#chromeGradient)" 
+        stroke="#00ffff" 
+        stroke-width="1.5"
+        filter="url(#neonGlow)"
+        letter-spacing="2">
+    SKALINATOR
+  </text>
+
+  <text x="500" y="122" 
+        font-family="'Orbitron', sans-serif" 
+        font-weight="bold" 
+        font-size="24" 
+        text-anchor="end" 
+        fill="#00ffff" 
+        font-style="italic">
+    2000
+  </text>
+
+</svg>
+
+        <!-- <h1>LDT Skalinator 2000</h1> -->
+
+        <div class="drop-container">
+            <div class="drop-zone" id="drop1">
+                <input type="file" hidden accept=".ldt,.txt">
+                <p>📄 Datoteka 1<br><span>Povuci ili klikni</span></p>
+            </div>
+
+            <div class="drop-zone" id="drop2">
+                <input type="file" hidden accept=".ldt,.txt">
+                <p>📄 Datoteka 2<br><span>Povuci ili klikni</span></p>
+            </div>
+        </div>
+
+        <button id="generateBtn">Skaliraj</button>
+
+        <a id="downloadLink" class="download" style="display:none;"></a>
+
+        <button id="resetBtn">Reset</button>
+
+        <footer class="app-footer">
+
+            <p>© 2026 Matej Ivić</p>
+        
+        </footer>
+
+
+
+    </div>
+    <script>
+        const dropZones = document.querySelectorAll(".drop-zone");
+        const generateBtn = document.getElementById("generateBtn");
+        const downloadLink = document.getElementById("downloadLink");
+        const ALLOWED_EXTENSIONS = ["ldt", "txt"];
+
+        let files = {
+            file1: null,
+            file2: null
+        };
+
+        dropZones.forEach((zone, index) => {
+            const input = zone.querySelector("input");
+
+            zone.addEventListener("click", () => input.click());
+
+            input.addEventListener("change", () => handleFile(input.files[0], zone, index));
+
+            zone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                zone.classList.add("dragover");
+            });
+
+            zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+
+            zone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                zone.classList.remove("dragover");
+                handleFile(e.dataTransfer.files[0], zone, index);
+            });
+        });
+
+        function handleFile(file, zone, index) {
+            if (!file) return;
+
+            const extension = file.name.split(".").pop().toLowerCase();
+
+            if (!ALLOWED_EXTENSIONS.includes(extension)) {
+                alert("Dozvoljene su samo .ldt i .txt datoteke.");
+                resetZone(zone);
+                return;
+            }
+
+            zone.classList.add("filled");
+            zone.querySelector("p").innerHTML = `✅ ${file.name}`;
+
+            if (index === 0) files.file1 = file;
+            if (index === 1) files.file2 = file;
+        }
+
+        function resetZone(zone) {
+            zone.classList.remove("filled");
+            zone.querySelector("p").innerHTML = "📄 Povuci ili klikni";
+        }
+
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsText(file);
+            });
+        }
+
+        function parseNumber(line) {
+            const match = line.match(/[\d.]+/);
+            return match ? parseFloat(match[0]) : 0;
+        }
+
+        function parseLum(lines) {
+            const power = parseNumber(lines[31]); // linija 32
+            const flux = parseNumber(lines[28]); // linija 29
+            const cct = parseNumber(lines[29]); // linija 30
+            const cri = parseNumber(lines[30]); // linija 31
+            const efficiency = flux / power;
+
+            return { power, flux, efficiency, cct, cri };
+        }
+
+        function generateNewFile(content1, content2) {
+            const lines1 = content1.split(/\r?\n/);
+            const lines2 = content2.split(/\r?\n/);
+
+            const lum1 = parseLum(lines1);
+            const lum2 = parseLum(lines2);
+
+            const minPower = Math.min(lum1.power, lum2.power);
+            const maxPower = Math.max(lum1.power, lum2.power);
+
+            const step = 1; // korak u W između novih lampi
+            const newSetsCount = 2 + ((Math.floor(maxPower) - Math.floor(minPower)) / step); // koliko setova lampi
+
+
+            const line26 = `${newSetsCount}`; // linija 26
+
+            const newLines = [];
+
+            for (let p = Math.floor(minPower); p <= Math.ceil(maxPower); p++) {
+                let eff = lum1.efficiency;
+                if (lum1.power !== lum2.power) {
+                    eff = lum1.efficiency + ((p - lum1.power) * (lum2.efficiency - lum1.efficiency)) / (lum2.power - lum1.power);
+                }
+
+                const flux = eff * p;
+                const cct = lum1.cct;
+                const cri = lum1.cri;
+
+                const line = `1\n${p} W\n${Math.floor(flux)}\n${cct}\n${cri}\n${p}`;
+                newLines.push(line);
+            }
+
+            const firstPart = lines1.slice(0, 25); // linije 1-25
+            const line26Array = [`${newSetsCount}`]; // linija 26
+            const remaining = lines1.slice(32); // linije 33+
+
+            const finalLines = [...firstPart, ...line26Array, ...newLines, ...remaining];
+            const result = finalLines.join("\n");
+
+            return finalLines.join("\n");
+        }
+
+        function createDownload(text, fileName) {
+            const blob = new Blob([text], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+
+            downloadLink.href = url;
+            downloadLink.download = fileName; // sada je dinamičko
+            downloadLink.textContent = "⬇ Preuzmi generiranu datoteku";
+            downloadLink.style.display = "block";
+        }
+
+        generateBtn.addEventListener("click", async () => {
+            if (!files.file1 || !files.file2) {
+                alert("Učitaj obje datoteke.");
+                return;
+            }
+
+            const content1 = await readFile(files.file1);
+            const content2 = await readFile(files.file2);
+
+            const result = generateNewFile(content1, content2);
+
+            // Parsiranje lum1 i lum2 da dobijemo min/max power
+            const lines1 = content1.split(/\r?\n/);
+            const lines2 = content2.split(/\r?\n/);
+            const lum1 = parseLum(lines1);
+            const lum2 = parseLum(lines2);
+
+            const minPower = Math.floor(Math.min(lum1.power, lum2.power));
+            const maxPower = Math.floor(Math.max(lum1.power, lum2.power));
+
+            // Dobij ime file1 bez ekstenzije
+            const file1Name = files.file1.name.replace(/\.[^/.]+$/, "");
+
+            // Kreiraj ime za download
+            const newFileName = `${file1Name}_${minPower}W-${maxPower+1}W.ldt`;
+
+            createDownload(result, newFileName);
+        });
+
+
+        const resetBtn = document.getElementById("resetBtn");
+
+        resetBtn.addEventListener("click", () => {
+            // Reset files
+            files.file1 = null;
+            files.file2 = null;
+
+            // Reset drop zones
+            dropZones.forEach(zone => resetZone(zone));
+
+            // Sakrij download link
+            downloadLink.style.display = "none";
+            downloadLink.href = "";
+            downloadLink.textContent = "";
+
+            alert("Skalinator je spreman. Možete učitati nove datoteke.");
+        });
+
+
+    </script>
+</body>
+
+</html>
